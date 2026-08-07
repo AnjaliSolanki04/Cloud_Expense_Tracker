@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="CloudLedger - cloud-based expense management. Track expenses, upload receipts to AWS S3, and visualise your spending."
+    />
+    <title>CloudLedger — Cloud Expense Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!--
+      Applies the saved theme + accent BEFORE React mounts, so the page never
+      flashes the default light/violet look on reload.
+    -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('cloudledger_theme');
+          var dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+
+          var SCALES = {
+            violet: ['242 243 255','230 232 255','208 211 255','173 177 255','135 133 252','106 93 246','90 63 234','76 47 207','64 41 167','55 39 132','34 23 77'],
+            blue: ['239 246 255','219 234 254','191 219 254','147 197 253','96 165 250','59 130 246','37 99 235','29 78 216','30 64 175','30 58 138','23 37 84'],
+            emerald: ['236 253 245','209 250 229','167 243 208','110 231 183','52 211 153','16 185 129','5 150 105','4 120 87','6 95 70','6 78 59','2 44 34'],
+            amber: ['255 247 237','255 237 213','254 215 170','253 186 116','251 146 60','249 115 22','234 88 12','194 65 12','154 52 18','124 45 18','67 20 7'],
+            cyan: ['236 254 255','207 250 254','165 243 252','103 232 249','34 211 238','6 182 212','8 145 178','14 116 144','21 94 117','22 78 99','8 51 68'],
+            rose: ['255 241 242','255 228 230','254 205 211','253 164 175','251 113 133','244 63 94','225 29 72','190 18 60','159 18 57','136 19 55','76 5 25'],
+            lime: ['247 254 231','236 252 203','217 249 157','190 242 100','163 230 53','132 204 22','101 163 13','77 124 15','63 98 18','54 83 20','26 46 5']
+          };
+          var steps = [50,100,200,300,400,500,600,700,800,900,950];
+          var a = localStorage.getItem('cloudledger_accent');
+          var scale = SCALES[a] || SCALES.violet;
+          for (var i = 0; i < steps.length; i++) {
+            document.documentElement.style.setProperty('--accent-' + steps[i], scale[i]);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

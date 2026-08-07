@@ -1,0 +1,199 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /*
+   * Default accent (violet). AccentContext overwrites these at runtime;
+   * defining them here means the app still renders correctly if JS is slow.
+   * Values are RGB triplets so Tailwind opacity modifiers work.
+   */
+  :root {
+    --accent-50: 242 243 255;
+    --accent-100: 230 232 255;
+    --accent-200: 208 211 255;
+    --accent-300: 173 177 255;
+    --accent-400: 135 133 252;
+    --accent-500: 106 93 246;
+    --accent-600: 90 63 234;
+    --accent-700: 76 47 207;
+    --accent-800: 64 41 167;
+    --accent-900: 55 39 132;
+    --accent-950: 34 23 77;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-ink-50 text-ink-900 antialiased dark:text-ink-100;
+    /* Contextual alternates + proper kerning; small touch, big legibility win. */
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'calt';
+  }
+
+  /*
+   * Dark canvas: near-black with a faint accent-tinted glow at the top,
+   * which is what stops large dark UIs from looking flat and grey.
+   */
+  .dark body {
+    background-color: #0a0a0c;
+    background-image: radial-gradient(
+      70% 45% at 50% -10%,
+      rgb(var(--accent-600) / 0.13) 0%,
+      transparent 65%
+    );
+    background-attachment: fixed;
+  }
+
+  /* Money and metrics line up in columns when digits share a width. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1, h2, h3 {
+    @apply tracking-tight;
+  }
+
+  /* One consistent focus treatment everywhere, keyboard users only. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent-500/70 ring-offset-2 ring-offset-white dark:ring-offset-ink-950;
+  }
+
+  /* Native controls follow the theme (date pickers, scrollbars, etc.). */
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    @apply bg-accent-500/20;
+  }
+}
+
+@layer components {
+  /* ---------- Surfaces ---------- */
+  /*
+   * Dark mode leans near-black with a hairline border rather than a lighter
+   * raised panel - that's what gives dense dashboards their premium feel:
+   * separation comes from the border, not from a brightness step.
+   */
+  .card {
+    @apply rounded-xl border border-ink-200/80 bg-white p-5 shadow-card
+           dark:border-white/[0.07] dark:bg-white/[0.02] dark:shadow-none dark:backdrop-blur-sm;
+  }
+
+  /* Tighter variant for metric tiles. */
+  .tile {
+    @apply rounded-xl border border-ink-200/80 bg-white p-4 shadow-card
+           dark:border-white/[0.07] dark:bg-white/[0.02] dark:shadow-none;
+  }
+
+  /* Small pill used for deltas (+3.0%) and status chips. */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium;
+  }
+
+  /* Interactive cards get a restrained lift, not a bounce. */
+  .card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-ink-300 hover:shadow-lift
+           dark:hover:border-ink-700;
+  }
+
+  /* ---------- Forms ---------- */
+  /*
+   * Dark background is SOLID, not translucent. A semi-transparent select
+   * makes Chrome render its native options popup against an undefined
+   * backdrop, which comes out as unreadable grey-on-grey.
+   */
+  .input {
+    @apply w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900
+           placeholder-ink-400 shadow-[inset_0_1px_2px_rgb(9_9_11/0.03)] transition
+           hover:border-ink-300 focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10
+           disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-400
+           dark:border-white/[0.09] dark:bg-[#141417] dark:text-ink-100 dark:placeholder-ink-500
+           dark:hover:border-white/20 dark:disabled:bg-ink-900 dark:disabled:text-ink-500;
+  }
+
+  /*
+   * Native dropdown list. <option> is drawn by the browser/OS, so it needs
+   * explicit colours - it does not inherit the select's Tailwind classes.
+   * Combined with `color-scheme: dark` on the root this gives a readable
+   * popup in Chrome, Edge, and Firefox.
+   */
+  select option,
+  select optgroup {
+    background-color: #ffffff;
+    color: #18181b;
+  }
+  .dark select option,
+  .dark select optgroup {
+    background-color: #18181b;
+    color: #f4f4f5;
+  }
+  /* Placeholder option ("Select source") reads as secondary. */
+  .dark select option[value=''] {
+    color: #a0a0ab;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink-700 dark:text-ink-300;
+  }
+
+  /* ---------- Text ---------- */
+  .muted {
+    @apply text-ink-500 dark:text-ink-400;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-400;
+  }
+
+  /* ---------- Loading ---------- */
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-ink-200/70 dark:bg-ink-800;
+  }
+  /* Sweep highlight reads as loading far better than a pulse. */
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.45),
+      transparent
+    );
+    animation: shimmer 1.6s infinite;
+  }
+  .dark .skeleton::after {
+    background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
+  }
+
+  /* ---------- Data tables ---------- */
+  .th {
+    @apply px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-400;
+  }
+  .td {
+    @apply px-4 py-3 text-sm text-ink-700 dark:text-ink-300;
+  }
+
+  /* Checkbox / radio: square, accent-filled, no browser default blue. */
+  .checkbox {
+    @apply h-4 w-4 cursor-pointer rounded border-ink-300 text-accent-600
+           accent-accent-600 transition focus:ring-accent-500/40 dark:border-ink-600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

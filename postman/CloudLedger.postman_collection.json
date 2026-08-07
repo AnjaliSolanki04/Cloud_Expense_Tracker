@@ -1,0 +1,346 @@
+{
+  "info": {
+    "name": "CloudLedger API",
+    "description": "Complete API collection for CloudLedger — Cloud-Based Expense Management System.\n\nUsage:\n1. Set the `baseUrl` collection variable (default: http://localhost:5000/api/v1).\n2. Run 'Auth / Register' or 'Auth / Login' first — a test script stores the JWT in `{{token}}` automatically.\n3. All protected requests inherit Bearer {{token}} from collection auth.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "host", "value": "http://localhost:5000" },
+    { "key": "baseUrl", "value": "{{host}}/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "expenseId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{host}}/api/health",
+              "host": ["{{host}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Liveness probe. No auth, no version prefix (/api/health)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 created', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data;",
+                  "if (data && data.token) pm.collectionVariables.set('token', data.token);",
+                  "pm.test('no password in response', () => {",
+                  "  pm.expect(JSON.stringify(pm.response.json())).to.not.include('\"password\"');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"tester+{{$randomInt}}@cloudledger.app\",\n  \"password\": \"Tester@123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Register — weak password (400)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Weak\",\n  \"email\": \"weak@cloudledger.app\",\n  \"password\": \"abc123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login (demo user)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "if (data && data.token) pm.collectionVariables.set('token', data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"demo@cloudledger.app\",\n  \"password\": \"Demo@1234\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login — NoSQL injection attempt (400)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": { \"$gt\": \"\" },\n  \"password\": { \"$gt\": \"\" }\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "description": "Must return 400 (validation), never 200."
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "item": [
+        {
+          "name": "Meta (categories & payment methods)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/expenses/meta", "host": ["{{baseUrl}}"], "path": ["expenses", "meta"] }
+          }
+        },
+        {
+          "name": "Create expense (JSON, no receipt)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 created', () => pm.response.to.have.status(201));",
+                  "const exp = pm.response.json().data.expense;",
+                  "if (exp) pm.collectionVariables.set('expenseId', exp._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman test lunch\",\n  \"amount\": 450.5,\n  \"category\": \"Food & Dining\",\n  \"paymentMethod\": \"UPI\",\n  \"date\": \"2026-07-20\",\n  \"description\": \"Created from Postman\",\n  \"tags\": [\"postman\", \"test\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/expenses", "host": ["{{baseUrl}}"], "path": ["expenses"] }
+          }
+        },
+        {
+          "name": "Create expense (multipart with receipt)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Receipt upload test", "type": "text" },
+                { "key": "amount", "value": "999.99", "type": "text" },
+                { "key": "category", "value": "Shopping", "type": "text" },
+                { "key": "paymentMethod", "value": "Credit Card", "type": "text" },
+                { "key": "date", "value": "2026-07-21", "type": "text" },
+                { "key": "tags", "value": "[\"postman\"]", "type": "text" },
+                { "key": "receipt", "type": "file", "src": [], "description": "Attach a JPEG/PNG/WebP/PDF ≤ 5MB" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/expenses", "host": ["{{baseUrl}}"], "path": ["expenses"] }
+          }
+        },
+        {
+          "name": "List — search + filters + pagination",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/expenses?search=lunch&category=Food & Dining&minAmount=100&maxAmount=5000&sortBy=amount&order=desc&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["expenses"],
+              "query": [
+                { "key": "search", "value": "lunch" },
+                { "key": "category", "value": "Food & Dining" },
+                { "key": "minAmount", "value": "100" },
+                { "key": "maxAmount", "value": "5000" },
+                { "key": "sortBy", "value": "amount" },
+                { "key": "order", "value": "desc" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get by id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/expenses/{{expenseId}}", "host": ["{{baseUrl}}"], "path": ["expenses", "{{expenseId}}"] }
+          }
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 500,\n  \"notes\": \"Updated from Postman\"\n}" },
+            "url": { "raw": "{{baseUrl}}/expenses/{{expenseId}}", "host": ["{{baseUrl}}"], "path": ["expenses", "{{expenseId}}"] }
+          }
+        },
+        {
+          "name": "Upload / replace receipt",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "receipt", "type": "file", "src": [] }]
+            },
+            "url": { "raw": "{{baseUrl}}/expenses/{{expenseId}}/receipt", "host": ["{{baseUrl}}"], "path": ["expenses", "{{expenseId}}", "receipt"] }
+          }
+        },
+        {
+          "name": "Delete receipt",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/expenses/{{expenseId}}/receipt", "host": ["{{baseUrl}}"], "path": ["expenses", "{{expenseId}}", "receipt"] }
+          }
+        },
+        {
+          "name": "Delete expense",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/expenses/{{expenseId}}", "host": ["{{baseUrl}}"], "path": ["expenses", "{{expenseId}}"] }
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/expenses/dashboard", "host": ["{{baseUrl}}"], "path": ["expenses", "dashboard"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Monthly report (JSON)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports?period=monthly",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports"],
+              "query": [{ "key": "period", "value": "monthly" }]
+            }
+          }
+        },
+        {
+          "name": "Custom range report (JSON)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports?period=custom&from=2026-01-01&to=2026-07-24",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports"],
+              "query": [
+                { "key": "period", "value": "custom" },
+                { "key": "from", "value": "2026-01-01" },
+                { "key": "to", "value": "2026-07-24" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export CSV",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/export?period=monthly&format=csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "export"],
+              "query": [
+                { "key": "period", "value": "monthly" },
+                { "key": "format", "value": "csv" }
+              ]
+            },
+            "description": "Use 'Send and Download' in Postman to save the file."
+          }
+        },
+        {
+          "name": "Export PDF",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/export?period=yearly&format=pdf",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "export"],
+              "query": [
+                { "key": "period", "value": "yearly" },
+                { "key": "format", "value": "pdf" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Renamed From Postman\",\n  \"currency\": \"INR\",\n  \"monthlyBudget\": 40000,\n  \"avatarColor\": \"#0ea5e9\"\n}" },
+            "url": { "raw": "{{baseUrl}}/users/profile", "host": ["{{baseUrl}}"], "path": ["users", "profile"] }
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Demo@1234\",\n  \"newPassword\": \"Demo@12345\"\n}" },
+            "url": { "raw": "{{baseUrl}}/users/password", "host": ["{{baseUrl}}"], "path": ["users", "password"] }
+          }
+        },
+        {
+          "name": "Activity feed",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/activity?limit=15",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "activity"],
+              "query": [{ "key": "limit", "value": "15" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

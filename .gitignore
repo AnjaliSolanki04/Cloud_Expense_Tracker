@@ -1,0 +1,12 @@
+# Root-level ignores. backend/ and frontend/ have their own .gitignore too.
+node_modules/
+.env
+.env.local
+.env.production
+*.log
+
+# Tesseract downloads its OCR language pack at runtime - don't commit it.
+backend/eng.traineddata
+
+# Local Claude Code tooling config, not part of the app.
+.claude/
