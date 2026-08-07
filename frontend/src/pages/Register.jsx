@@ -65,7 +65,7 @@ export default function Register() {
               No credit card required. Your data stays yours.
             </p>
           </div>
-          <Input id="name" label="Full name" required minLength={2} maxLength={60} value={form.name} onChange={set('name')} placeholder="Anjali Solanki" autoComplete="name" />
+          <Input id="name" label="Full name" required minLength={2} maxLength={60} value={form.name} onChange={set('name')} placeholder="Jane Doe" autoComplete="name" />
           <Input id="email" label="Email" type="email" required value={form.email} onChange={set('email')} placeholder="you@example.com" autoComplete="email" />
           <Input id="password" label="Password" type="password" required value={form.password} onChange={set('password')} placeholder="••••••••" autoComplete="new-password" />
 

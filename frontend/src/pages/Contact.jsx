@@ -42,7 +42,7 @@ export default function Contact() {
         <div className="space-y-4">
           <div className="card">
             <h2 className="font-semibold">Email</h2>
-            <p className="mt-1 text-sm text-ink-500">mehtavansh6626@gmail.com</p>
+            <p className="mt-1 text-sm text-ink-500">hello@cloudledger.app</p>
           </div>
           <div className="card">
             <h2 className="font-semibold">Project</h2>

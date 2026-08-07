@@ -31,7 +31,7 @@ This is shown once, so paste it straight into your `.env`.
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
-SMTP_PASS=abcdefghijklmnop
+SMTP_PASS=your16charapppass
 SMTP_FROM=CloudLedger <your-email@gmail.com>
 APP_URL=http://localhost:5173
 ```

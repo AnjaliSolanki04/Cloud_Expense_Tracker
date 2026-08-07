@@ -3,6 +3,8 @@
   "private": true,
   "version": "1.0.0",
   "description": "CloudLedger web client - React (Vite) + Tailwind CSS + Chart.js",
+  "author": "Anjali Solanki",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

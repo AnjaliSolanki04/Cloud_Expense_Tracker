@@ -95,6 +95,12 @@ A ready-to-import Postman collection lives in [`postman/`](postman/CloudLedger.p
 **Cloud:** AWS S3 + IAM (SDK v3), MongoDB Atlas, Vercel, Render
 **Security:** Helmet, JWT, bcrypt, express-rate-limit, CORS
 
+## 👤 Author
+
+**Anjali Solanki** — designed, architected, and built CloudLedger end to end:
+the layered Express API, the React frontend, the AWS S3 integration, and the
+full documentation suite in [`docs/`](docs).
+
 ## 📄 License
 
-MIT — free to learn from, fork, and build upon.
+MIT © Anjali Solanki — free to learn from, fork, and build upon. See [LICENSE](LICENSE).
